@@ -214,7 +214,7 @@ const mon=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDa
 const okD=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\d$/.test(v),fmt=(d,o={weekday:'long',day:'numeric',month:'long'})=>d.toLocaleDateString('it-IT',o),nf=n=>String(n).replace('.',','),cap=s=>s?s[0].toUpperCase()+s.slice(1):'';
 const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)&&n>=0&&n<1000?n:null};
 const ls={g(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
-let db=null,start='2027-01-04',rows=[],W=null,tab='oggi',stack=[],tick=0,sure=null,ready=false,lock=null,msg='';
+let db=null,start='2027-01-11',rows=[],W=null,tab='oggi',stack=[],tick=0,sure=null,ready=false,lock=null,msg='';
 const week=()=>Math.floor((mon(new Date())-mon(pd(start))+72e5)/6048e5)+1,wk=()=>Math.min(20,Math.max(1,week()));
 let okMed=ls.g('scheda-ok',false)===true;const late=()=>iso(new Date())>=CUT,phase=()=>late()&&okMed?1:0,nsets=e=>e[11]?1:e[12]||3;
 const runOf=e=>({m:e[13]||(e[11]===2?R.find(q=>wk()<=q[0])[1]:20),h:e[11]===3?'passo svelto, in salita':'corsa continua, a un ritmo da frase intera'});
