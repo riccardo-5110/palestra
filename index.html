@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Palestra">
+<meta name="theme-color" content="#b80f28">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<title>Scheda palestra</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141414);--ink:light-dark(#141414,#f3f3f1);--soft:light-dark(#ececea,#242424);--mut:light-dark(#555,#b5b5b2);--line:light-dark(#c9c9c6,#444);--red:#b80f28;--blue:light-dark(#0b4ea2,#7db4ff);--yel:#ffd21f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:90px}
+.band{padding:28px max(5vw,16px)}.in{max-width:860px;margin:auto}
+h1,h2,h3{font-family:"Barlow Condensed",Impact,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(36px,8vw,52px)}h2{font-size:32px;margin-bottom:14px}h3{font-size:24px}p{margin:8px 0;max-width:66ch}
+button,input,summary{font:inherit;color:inherit}button{min-height:44px;cursor:pointer;border:0;border-radius:6px;background:var(--soft);padding:8px 14px;font-weight:600}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>.top{background:var(--red);color:#fff;padding-top:calc(28px + env(safe-area-inset-top,0px))}.top svg{width:100%;height:auto;display:block;margin:10px 0}.top :focus-visible{outline-color:#fff}</style>
+<header class="band top"><div class="in">
+<h1>Scheda palestra</h1><p id="when">3 giorni a settimana, 20 settimane</p>
+<svg id="bar" viewBox="0 0 360 130" role="img" aria-label="Bilanciere: un disco per ogni allenamento fatto questa settimana"></svg>
+<p id="phase"></p></div></header>
+
+<style>
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:18px}
+.tabs button{padding:10px 6px;line-height:1.2}.tabs b{display:block;font:700 24px "Barlow Condensed",sans-serif}
+.tabs [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ex{padding:20px 0;border-top:2px solid var(--ink)}.ex .m{color:var(--mut);margin:2px 0}
+.tip{font-weight:600;color:var(--blue);margin:4px 0 10px}
+.set{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1fr) 52px;gap:8px;align-items:center;margin:8px 0}
+.set.nk{grid-template-columns:56px minmax(0,1fr) 52px}
+.set label{display:flex;align-items:center;background:var(--soft);border-radius:6px;padding-right:10px;font-size:14px;color:var(--mut)}
+.set input{width:100%;height:48px;border:0;background:none;padding:0 10px;font-size:20px;font-weight:600;color:var(--ink);border-radius:6px}
+.set input::placeholder{color:var(--mut);font-weight:400;opacity:.75}
+.set button{height:48px;padding:0;font-size:20px}.set button[aria-pressed=true]{background:var(--yel);color:#141414}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+#save{width:100%;min-height:56px;background:var(--red);color:#fff;font-size:18px}#msg{min-height:1.5em;font-weight:600}
+#rest{position:fixed;inset:auto 0 0;background:#141414;color:#fff;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:center;border-top:4px solid var(--yel)}
+#rest[hidden]{display:none}#rest b{font:700 34px "Barlow Condensed",sans-serif;flex:1}#rest button{background:#333;color:#fff}
+</style>
+<main class="band"><div class="in">
+<div class="tabs" id="tabs"></div>
+<p><b>Riscaldamento:</b> 5-8 minuti di cyclette o camminata veloce, poi 2 serie leggere del primo esercizio.</p>
+<div id="list"></div>
+<button id="save">Salva allenamento</button><p id="msg" role="status"></p>
+<p><b>Poco tempo?</b> Taglia la corsa, mai gli addominali. La corsa va dopo i pesi, così arrivi fresco agli esercizi.</p>
+</div></main>
+<div id="rest" hidden><b id="clock">1:30</b><button id="plus">+30 s</button><button id="stop">Chiudi</button></div>
+
+<style>.log{list-style:none;padding:0;margin:0}.log li{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:10px 0}.log span{font-size:15px}
+.d{color-scheme:inherit;height:48px;background:var(--soft);border:0;border-radius:6px;padding:0 12px;font-size:16px}</style>
+<section class="band" style="background:var(--soft)"><div class="in"><h2>I tuoi allenamenti</h2>
+<p id="state">Carico lo storico…</p><ul class="log" id="log"></ul>
+<details><summary>Backup dei dati</summary>
+<p>Copia il backup e incollalo nelle Note. Per ripristinarlo, incollalo qui sotto e premi Ripristina.</p>
+<p><button id="bcopy" style="background:var(--ink);color:var(--bg)">Copia backup</button></p>
+<textarea id="btext" rows="4" aria-label="Backup da ripristinare" placeholder="Incolla qui il backup" style="width:100%;font:16px/1.4 monospace;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)"></textarea>
+<p><button id="brest" style="background:var(--bg)">Ripristina</button></p><p id="bmsg" role="status"></p></details></div></section>
+
+<style>.ph{display:grid;gap:10px;margin:0;padding:0;list-style:none}.ph li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--line)}.ph li>b{font:700 24px/1.1 "Barlow Condensed",sans-serif}.ph .now>b{background:var(--yel);color:#141414;padding:6px 8px;border-radius:4px;align-self:start}</style>
+<section class="band"><div class="in"><h2>Come si progredisce in 20 settimane</h2>
+<ul class="ph" id="phs"></ul>
+<p><b>Quando alzare il peso:</b> se arrivi al massimo delle ripetizioni in tutte le serie con tecnica pulita, la volta dopo aumenti. Altrimenti tieni lo stesso peso e cerca una ripetizione in più.</p>
+<p><b>Corsa:</b> si parte alternando corsa e camminata, dalla settimana 12 corri 25 minuti di fila e dalla 15 arrivi a 30. Aumenta un po' alla volta: tibie e ginocchia si adattano più lentamente del fiato.</p>
+<p><label for="start"><b>Settimana di inizio</b></label><br><input class="d" type="date" id="start"></p></div></section>
+
+<section class="band" style="background:var(--yel);color:#141414"><div class="in"><h2>Gli addominali si vedono con la dieta</h2>
+<p>Gli esercizi li fanno crescere, ma per vederli deve scendere il grasso sopra. Quanto ci vorrà dipende da dove parti: maggio è un obiettivo, non una garanzia.</p>
+<p>Metti una fonte di proteine a ogni pasto (uova, pollo, pesce, legumi, yogurt greco), verdura a pranzo e cena, pochi dolci, alcol e bibite. Cala piano, senza saltare pasti e senza diete drastiche: perderesti anche muscolo.</p>
+<p>Dormi 7-9 ore e cammina ogni giorno. Per quantità precise rivolgiti a un nutrizionista.</p></div></section>
+
+<section class="band"><div class="in"><h2>La Vida Wellness, Termoli</h2>
+<p>Via dei Palissandri 8, 0875 752122<br>Lunedì-venerdì 7:00-22:00<br>Sabato 8:30-20:00<br>Domenica 9:30-13:30 e 16:00-20:00</p>
+<p>Il sito non pubblica l'elenco dei macchinari. La scheda usa attrezzi comuni in quasi tutte le sale pesi e ogni esercizio ha un'alternativa. Il primo giorno falla vedere a un istruttore e fatti regolare sedili e impugnature.</p>
+<p><b>Fermati</b> se senti dolore acuto, giramenti di testa o dolore al petto. Se hai infortuni, problemi di salute o prendi farmaci, parlane prima con il medico.</p></div></section>
+
+<script>
+{
+const $=i=>document.getElementById(i),pad=n=>String(n).padStart(2,'0');
+// [id, nome, muscoli, min, max, unità, scatto kg (0 = senza peso), recupero s, priorità, tecnica, alternativa]
+const RUN=['run','Corsa sul tapis roulant','Fiato e consumo di calorie',0,0,'min',.5,0,0,'Parti camminando 3 minuti. Corri a un ritmo che ti lascia dire una frase intera, passi corti, senza aggrapparti alle maniglie. Chiudi con 3 minuti lenti.','cyclette o ellittica, stessi minuti',1];
+const CR=['crunch','Crunch ai cavi','Addominali',10,15,'rip',2.5,60,1,'In ginocchio, corda ai lati della testa. Arrotola la schiena portando i gomiti verso le cosce: il bacino resta fermo.','macchina per addominali'];
+const G={
+A:{t:'Quadricipiti e petto',l:'Lunedì',e:[
+['legpress','Leg press','Quadricipiti e glutei',10,12,'rip',5,120,1,'Piedi a metà pedana, larghi come le spalle. Scendi finché la schiena resta attaccata allo schienale, risali senza bloccare le ginocchia.','goblet squat con un manubrio'],
+['chest','Chest press','Petto e tricipiti',8,12,'rip',5,120,0,'Maniglie all\'altezza del petto, scapole strette. Spingi e torna piano, in 2-3 secondi.','panca piana con manubri'],
+['legext','Leg extension','Quadricipiti',12,15,'rip',5,75,1,'Ginocchio allineato al perno della macchina. Stendi, fermati un secondo, scendi piano.','step-up su panca bassa'],
+['push','Push down al cavo','Tricipiti',10,12,'rip',2.5,75,1,'Gomiti incollati ai fianchi, stendi tutto e torna fino a 90 gradi.','estensioni alla macchina'],
+CR,
+['plank','Plank','Addominali profondi',30,45,'sec',0,60,0,'Corpo in linea, glutei e pancia stretti. Se la schiena cede, la serie è finita.','dead bug a terra'],RUN]},
+B:{t:'Schiena e braccia',l:'Mercoledì',e:[
+['lat','Lat machine avanti','Schiena e bicipiti',8,12,'rip',5,120,0,'Porta la barra alla parte alta del petto tirando con i gomiti, senza dondolare.','trazioni assistite'],
+['row','Pulley basso','Schiena e bicipiti',8,12,'rip',5,120,0,'Busto dritto, tira verso l\'ombelico e stringi le scapole.','rematore alla macchina'],
+['curl','Curl con manubri','Bicipiti',10,12,'rip',1,75,1,'Gomiti fermi ai fianchi. Il peso segnato è quello di un solo manubrio.','curl alla macchina'],
+['hammer','Curl a martello','Bicipiti e avambracci',10,12,'rip',1,75,1,'Palmi che si guardano, niente slancio. Segna il peso di un manubrio.','curl con corda al cavo'],
+['knee','Ginocchia al petto','Addominali bassi',8,12,'rip',0,60,1,'Avambracci sulla sedia romana. Arrotola il bacino in alto, non alzare solo le gambe.','crunch inverso a terra'],
+['sideplank','Plank laterale','Addominali laterali',20,40,'sec',0,60,0,'Gomito sotto la spalla, bacino alto. I secondi sono per lato: una serie comprende destra e sinistra.','plank laterale con le ginocchia a terra'],RUN]},
+C:{t:'Completo',l:'Venerdì',e:[
+['goblet','Goblet squat','Quadricipiti e glutei',8,12,'rip',2,120,1,'Manubrio stretto al petto, scendi tra le ginocchia con i talloni a terra.','hack squat o leg press'],
+['incline','Panca inclinata con manubri','Petto alto e tricipiti',8,12,'rip',2,120,0,'Schienale a circa 30 gradi. Il peso segnato è quello di un solo manubrio.','chest press inclinata'],
+['legcurl','Leg curl','Parte dietro della coscia',10,12,'rip',5,90,0,'Porta i talloni verso i glutei e torna piano. Bilancia i quadricipiti e aiuta le ginocchia nella corsa.','stacco rumeno con manubri leggeri'],
+['cablecurl','Curl al cavo','Bicipiti',10,12,'rip',2.5,75,1,'Gomiti fermi, sali stringendo e scendi in 3 secondi.','curl su panca Scott'],
+['overhead','Estensioni sopra la testa','Tricipiti',10,12,'rip',2.5,75,1,'Corda al cavo, gomiti vicino alle orecchie, senti il muscolo allungarsi.','un manubrio a due mani'],
+CR,RUN]},
+D:{t:'Corsa lunga, facoltativa',l:'Sabato',e:[
+['runlong','Corsa lunga','Resistenza',...RUN.slice(3,9),'Più lenta delle altre corse. Saltala se hai le gambe pesanti o se ti fanno male tibie o ginocchia.','corsa sul lungomare',2]]}};
+// [ultima settimana, minuti, come]
+const R=[[2,20,'1 minuto di corsa e 2 di camminata, a ripetere'],[4,24,'2 minuti di corsa e 2 di camminata'],[6,25,'3 minuti di corsa e 2 di camminata'],[8,25,'4 minuti di corsa e 1 di camminata'],[10,27,'8 minuti di corsa e 1 di camminata'],[11,20,'corsa facile, camminando quando vuoi'],[14,25,'corsa continua'],[18,30,'corsa continua'],[19,20,'corsa facile'],[20,30,'corsa continua, poi confronta la velocità con quella delle prime settimane']];
+const runOf=e=>{const r=R.find(q=>wk()<=q[0]);return{m:r[1]+(e[11]===2?10:0),h:r[2]}};
+const P=[[1,2,'Impari i movimenti: 2 serie, pesi leggeri. A fine serie dovresti poterne fare ancora 3-4.',2],
+[3,10,'3 serie per esercizio. Fermati quando ne avresti ancora 2.',3],
+[11,11,'Scarico: 2 serie con circa il 60% del peso, per recuperare.',2],
+[12,18,'4 serie su quadricipiti, braccia e addominali, 3 su petto e schiena. Fermati a 1-2 dal limite.',3],
+[19,19,'Scarico: 2 serie con circa il 60% del peso.',2],
+[20,20,'3 serie. Confronta i pesi con quelli di gennaio e scegliamo il blocco nuovo.',3]];
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)},iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const mon=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-(x.getDay()+6)%7);return x};
+const fmt=(d,o={weekday:'long',day:'numeric',month:'long'})=>d.toLocaleDateString('it-IT',o),nf=n=>String(n).replace('.',',');
+const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)&&n>=0&&n<1000?n:null};
+const ls={g(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
+let db=null,start='2027-01-04',rows=[],day='A',draft={},arm=null,end=0,tick=0,busy=false;
+const week=()=>Math.floor((mon(new Date())-mon(pd(start))+72e5)/6048e5)+1,wk=()=>Math.min(20,Math.max(1,week()));
+const phase=()=>P.find(p=>wk()>=p[0]&&wk()<=p[1]);
+const nsets=e=>e[11]?1:phase()[0]===12&&e[8]?4:phase()[3];
+const last=id=>{for(const r of rows)if(Array.isArray(r.e?.[id])&&r.e[id].length)return r.e[id]};
+const easy=()=>[11,19].includes(wk());
+function tip(e){const l=last(e[0]);
+ if(e[11]){const x=l?.[0],v=x&&num(x.k);return'Questa settimana: '+runOf(e).h+'.'+(x?' Ultima volta: '+nf(num(x.r)??0)+' min'+(v?' a '+nf(v)+' km/h':'')+'.':'')}
+ if(!l)return e[6]?'Prima volta: scegli un peso che controlli bene.':'Prima volta: parti dal minimo.';
+ const u=e[5]==='sec'?' s':'',txt='Ultima volta: '+l.map(s=>(e[6]&&num(s.k)!=null?nf(num(s.k))+' kg × ':'')+nf(num(s.r)??0)+u).join(', ')+'. ';
+ const ks=l.map(s=>num(s.k)??0),k=Math.max(...ks);
+ if(easy())return txt+(e[6]&&k?'Oggi scarico: circa '+nf(Math.round(k*.6*2)/2)+' kg.':'Oggi scarico: vai leggero.');
+ if(l.length>=2&&l.every(s=>(num(s.r)??0)>=e[4]))return txt+(e[6]&&k?'Aumenta a '+nf(k+e[6])+' kg.':'Ce l\'hai: rallenta il movimento o allunga la serie.');
+ return txt+(e[6]?'Stesso peso, cerca una ripetizione in più.':e[5]==='sec'?'Cerca qualche secondo in più.':'Cerca una ripetizione in più.')}
+function head(){const w=week(),p=phase(),m=iso(mon(new Date())),done=new Set(rows.filter(r=>r.d>=m&&r.g!=='D').map(r=>r.g));
+ $('when').textContent=w<1?'Si parte '+fmt(mon(pd(start)))+'. 3 giorni a settimana.':w>20?'Hai finito le 20 settimane.':'Settimana '+w+' di 20';
+ $('phase').textContent=p[2];
+ const c={A:['#141414','#fff'],B:['#1766c4','#fff'],C:['#ffd21f','#141414']};let s='<rect x="8" y="60" width="344" height="10" rx="3" fill="#e6e6e3"/><rect x="8" y="66" width="344" height="4" fill="#a9a9a5"/>';
+ ['A','B','C'].forEach((g,i)=>{const h=116-i*22,on=done.has(g);for(const x of[104-i*26,232+i*26])s+=`<rect x="${x}" y="${65-h/2}" width="24" height="${h}" rx="5" fill="${on?c[g][0]:'#b80f28'}" stroke="#fff" stroke-width="2" ${on?'':'stroke-dasharray="5 4"'}/><text x="${x+12}" y="72" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="20" fill="${on?c[g][1]:'#fff'}">${g}</text>`});
+ $('bar').innerHTML=s+`<text x="180" y="50" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="28" fill="#fff">${done.size} su 3</text><text x="180" y="92" text-anchor="middle" font-family="Barlow,sans-serif" font-size="14" fill="#fff">in settimana</text>`;
+ $('phs').innerHTML=P.map(q=>`<li class="${q===p?'now':''}"><b>${q[0]===q[1]?'Sett. '+q[0]:'Sett. '+q[0]+'-'+q[1]}</b><span>${q[2]}</span></li>`).join('')}
+const dk=(id,i)=>(draft[day]??={},draft[day][id]??=[],draft[day][id][i]??={});
+function list(){
+ $('tabs').innerHTML=Object.entries(G).map(([k,g])=>`<button data-g="${k}" aria-pressed="${k===day}"><b>${k}</b>${g.l}</button>`).join('');
+ $('list').innerHTML=`<h2>${G[day].t}</h2>`+G[day].e.map(e=>{const n=Math.max(nsets(e),draft[day]?.[e[0]]?.length??0);
+  return`<section class="ex"><h3>${e[1]}</h3><p class="m">${e[11]?e[2]+'. '+runOf(e).m+' minuti in tutto':`${e[2]}. ${nsets(e)} serie da ${e[3]}-${e[4]} ${e[5]==='sec'?'secondi':'ripetizioni'}, recupero ${e[7]} s`}</p><p class="tip" id="t-${e[0]}"></p>`+
+  Array.from({length:n},(_,i)=>`<div class="set ${e[6]?'':'nk'}"><span>${e[11]?'Corsa':'Serie '+(i+1)}</span>${e[6]?`<label><input id="${e[0]}-${i}-k" data-e="${e[0]}" data-i="${i}" data-f="k" inputmode="decimal" autocomplete="off" aria-label="${e[1]}, serie ${i+1}, ${e[11]?'velocità':'chili'}">${e[11]?'km/h':'kg'}</label>`:''}<label><input id="${e[0]}-${i}-r" data-e="${e[0]}" data-i="${i}" data-f="r" inputmode="numeric" autocomplete="off" aria-label="${e[1]}, serie ${i+1}, ${e[11]?'minuti':e[5]==='sec'?'secondi':'ripetizioni'}">${e[5]}</label><button data-ok="${e[0]}" data-i="${i}" aria-label="Serie ${i+1} fatta">✓</button></div>`).join('')+
+  `<details><summary>Come si fa</summary><p>${e[9]}</p><p><b>Se manca o è occupata:</b> ${e[10]}.</p></details></section>`}).join('');
+ document.querySelectorAll('#list input').forEach(x=>x.value=draft[day]?.[x.dataset.e]?.[x.dataset.i]?.[x.dataset.f]??'');marks();hints()}
+function marks(){document.querySelectorAll('[data-ok]').forEach(b=>b.setAttribute('aria-pressed',!!draft[day]?.[b.dataset.ok]?.[b.dataset.i]?.ok))}
+function hints(){for(const e of G[day].e){$('t-'+e[0]).textContent=tip(e);const l=last(e[0]);document.querySelectorAll(`#list input[data-e="${e[0]}"]`).forEach(x=>{const s=l?.[x.dataset.i]??l?.[l.length-1],v=s&&num(s[x.dataset.f]);x.placeholder=v!=null?nf(v):x.dataset.f==='r'?(e[11]?runOf(e).m:e[3]):''})}}
+function log(){$('log').innerHTML=rows.slice(0,20).map((r,i)=>{const g=G[r.g],n=g?g.e.reduce((a,e)=>a+(Array.isArray(r.e?.[e[0]])?r.e[e[0]].length:0),0):0;return`<li><span><b>${g?r.g+', '+g.t:'Allenamento'}</b><br>${/^\d{4}-\d\d-\d\d$/.test(r.d)?fmt(pd(r.d)):''}, ${n} serie</span><button data-del="${i}">${arm===r.id?'Conferma':'Elimina'}</button></li>`}).join('');
+ $('state').textContent=(rows.length?(rows.length===1?'1 allenamento salvato':rows.length+' allenamenti salvati'):'Ancora nessun allenamento. Il primo compare qui quando premi Salva.')+(db?'':rows.length?' solo su questo dispositivo.':' I dati restano solo su questo dispositivo.')}
+const all=()=>{rows.sort((a,b)=>(b.t||0)-(a.t||0));head();hints();log()};
+const keep=()=>ls.s('scheda-bozza',{day,draft});
+$('tabs').onclick=ev=>{const b=ev.target.closest('[data-g]');if(b){day=b.dataset.g;keep();list()}};
+$('list').addEventListener('input',ev=>{const x=ev.target;if(x.dataset.f){dk(x.dataset.e,x.dataset.i)[x.dataset.f]=x.value;keep()}});
+$('list').addEventListener('click',ev=>{const b=ev.target.closest('[data-ok]');if(!b)return;const id=b.dataset.ok,i=b.dataset.i,s=dk(id,i),e=G[day].e.find(z=>z[0]===id);s.ok=!s.ok;
+ if(s.ok){for(const f of['k','r']){const x=$(`${id}-${i}-${f}`);if(x&&!x.value&&x.placeholder){x.value=x.placeholder;s[f]=x.value}}if(e[7]){end=Date.now()+e[7]*1e3;run()}}marks();keep()});
+function run(){clearInterval(tick);$('rest').hidden=false;const f=()=>{const s=Math.ceil((end-Date.now())/1e3);$('clock').textContent=s>0?Math.floor(s/60)+':'+pad(s%60):'Vai!';if(s<=0){clearInterval(tick);try{navigator.vibrate?.(300)}catch{}}};f();tick=setInterval(f,250)}
+$('plus').onclick=()=>{end=Math.max(end,Date.now())+3e4;run()};$('stop').onclick=()=>{clearInterval(tick);$('rest').hidden=true};
+$('save').onclick=async()=>{if(busy)return;const e={};for(const x of G[day].e){const a=(draft[day]?.[x[0]]??[]).filter(Boolean).map(s=>({k:x[6]?num(s.k):null,r:num(s.r)})).filter(s=>s.r!=null&&s.r>0);if(a.length)e[x[0]]=a}
+ if(!Object.keys(e).length){$('msg').textContent='Scrivi almeno una serie o la corsa.';return}
+ const g=day,now=new Date(),r={g,d:iso(now),t:now.getTime(),e};busy=true;$('msg').textContent='Salvo…';
+ try{const id='s'+r.t;if(db)await db.doc('sedute/'+id).set(r);else if(!ls.s('scheda-sedute',[{...r,id},...rows]))throw 0;
+  if(!rows.some(q=>q.id===id))rows.unshift({...r,id});delete draft[g];keep();list();all();$('msg').textContent='Allenamento '+g+' salvato.';$('stop').click()}
+ catch{$('msg').textContent='Non salvato. I numeri sono ancora qui: riprova tra poco.'}busy=false};
+$('log').onclick=async ev=>{const b=ev.target.closest('[data-del]');if(!b)return;const r=rows[b.dataset.del];if(arm!==r.id){arm=r.id;log();return}arm=null;
+ try{if(db)await db.doc('sedute/'+r.id).delete();rows=rows.filter(q=>q.id!==r.id);if(!db)ls.s('scheda-sedute',rows);all()}catch{log();$('state').textContent='Non eliminato, riprova.'}};
+$('start').onchange=async()=>{const v=$('start').value;if(!v)return;start=v;list();all();try{if(db)await db.doc('config/piano').set({start});else ls.s('scheda-inizio',start)}catch{$('state').textContent='Data non salvata, riprova.'}};
+const dateOk=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\d$/.test(v);
+$('bcopy').onclick=async()=>{const x=JSON.stringify({scheda:1,start,rows});try{await navigator.clipboard.writeText(x);$('bmsg').textContent='Copiato. Ora incollalo nelle Note.'}catch{$('btext').value=x;$('btext').select();$('bmsg').textContent='Copia il testo qui sopra.'}};
+$('brest').onclick=()=>{try{const o=JSON.parse($('btext').value);if(o.scheda!==1||!Array.isArray(o.rows))throw 0;
+ const ok=o.rows.filter(r=>r&&G[r.g]&&dateOk(r.d)&&Number.isFinite(r.t)&&r.e&&typeof r.e==='object').map(r=>{const e={};for(const[k,v]of Object.entries(r.e))if(Array.isArray(v)){const a=v.map(q=>({k:num(q?.k),r:num(q?.r)})).filter(q=>q.r>0);if(a.length)e[k]=a}return{g:r.g,d:r.d,t:r.t,id:'s'+r.t,e}});
+ if(!ok.length)throw 0;const m=new Map([...rows,...ok].map(r=>[r.id,r])),all2=[...m.values()];if(!ls.s('scheda-sedute',all2))throw 0;rows=all2;
+ if(dateOk(o.start)){start=o.start;ls.s('scheda-inizio',start);$('start').value=start}
+ list();all();$('btext').value='';$('bmsg').textContent='Allenamenti ripristinati: '+ok.length+'.'}
+ catch{$('bmsg').textContent='Questo testo non è un backup valido. Non ho cambiato nulla.'}};
+async function boot(h){const s=h?.draft?h:ls.g('scheda-bozza',null);if(s?.draft){draft=s.draft;day=G[s.day]?s.day:'A'}
+ start=ls.g('scheda-inizio',start);$('start').value=start;list();head();
+ const local=()=>{rows=ls.g('scheda-sedute',[]);all()};const to=setTimeout(()=>{if(!rows.length)$('state').textContent='Lo storico tarda ad arrivare. Puoi già compilare la scheda.'},1e4);
+ let d=null;try{d=await window.claude?.use?.('db')}catch{}
+ if(!d){clearTimeout(to);local();return}db=d;
+ db.collection('sedute').onSnapshot(q=>{clearTimeout(to);rows=q.docs.map(x=>({...x.data(),id:x.id}));all()},()=>{clearTimeout(to);$('state').textContent='Non riesco a leggere lo storico. Riapri la pagina tra poco.'});
+ try{const c=await db.doc('config/piano').get(),v=c.exists&&c.data().start;if(/^\d{4}-\d\d-\d\d$/.test(v)&&v!==start){start=v;$('start').value=v;if(!document.activeElement?.dataset?.f)list();all()}}catch{}}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({day,draft}));
+if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+}
+</script></body></html>
